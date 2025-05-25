@@ -1,8 +1,8 @@
 {
-  "$schema": "..\\node_modules/@tauri-apps/cli\\schema.json",
+  "$schema": "../node_modules/@tauri-apps/cli/schema.json",
   "build": {
     "beforeBuildCommand": "npm run next-build",
-    "beforeDevCommand": "npm run next dev",
+    "beforeDevCommand": "npm run next -- dev",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000"
   },
@@ -44,7 +44,21 @@
   "mainBinaryName": "nextauri",
   "version": "0.1.0",
   "identifier": "com.nextauri.dev",
-  "plugins": {},
+  "plugins": {
+    "clipboard-manager": null,
+    "dialog": null,
+    "fs": {
+      "requireLiteralLeadingDot": false
+    },
+    "global-shortcut": null,
+    "http": null,
+    "notification": null,
+    "os": null,
+    "process": null,
+    "shell": {
+      "open": false
+    }
+  },
   "app": {
     "windows": [
       {
