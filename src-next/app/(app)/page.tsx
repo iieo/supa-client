@@ -8,13 +8,32 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SavedConnections } from '@/components/connections/saved-connections';
+import { SaveConnectionDialog } from '@/components/connections/save-connection-dialog';
+import type { SavedConnection } from '@/lib/connection-store';
 
 function StartPage() {
   const [url, setUrl] = useState('');
   const [anonKey, setAnonKey] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [pendingConnection, setPendingConnection] = useState<{ url: string; anonKey: string } | null>(null);
   const { initializeSupabase, isConnected } = useSupabase();
   const router = useRouter();
+
+  const handleConnectionSelect = async (connection: SavedConnection) => {
+    setIsLoading(true);
+    try {
+      await initializeSupabase(connection.url, connection.anonKey, connection.id);
+      toast.success(`Connected to ${connection.name}!`);
+      router.push('/buckets');
+    } catch (error) {
+      toast.error('Failed to connect to Supabase');
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,15 +46,31 @@ function StartPage() {
     setIsLoading(true);
 
     try {
-      initializeSupabase(url, anonKey);
+      await initializeSupabase(url, anonKey);
       toast.success('Supabase client initialized successfully!');
-      router.push('/buckets');
+      
+      // Store the connection details to potentially save later
+      setPendingConnection({ url, anonKey });
+      setShowSaveDialog(true);
     } catch (error) {
       toast.error('Failed to initialize Supabase client');
       console.error(error);
-    } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSaveConnection = () => {
+    setShowSaveDialog(false);
+    setPendingConnection(null);
+    setIsLoading(false);
+    router.push('/buckets');
+  };
+
+  const handleSkipSave = () => {
+    setShowSaveDialog(false);
+    setPendingConnection(null);
+    setIsLoading(false);
+    router.push('/buckets');
   };
 
   return (
@@ -49,11 +84,14 @@ function StartPage() {
           </p>
         </div>
 
+        {/* Saved Connections */}
+        <SavedConnections onConnectionSelect={handleConnectionSelect} />
+
         <Card className="border-border">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-xl font-semibold">Project Connection</CardTitle>
+            <CardTitle className="text-xl font-semibold">New Connection</CardTitle>
             <CardDescription>
-              Enter your Supabase project credentials below
+              Enter your Supabase project credentials to create a new connection
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -122,6 +160,16 @@ function StartPage() {
           </p>
         </div>
       </div>
+
+      {/* Save Connection Dialog */}
+      {showSaveDialog && pendingConnection && (
+        <SaveConnectionDialog
+          url={pendingConnection.url}
+          anonKey={pendingConnection.anonKey}
+          onSave={handleSaveConnection}
+          onCancel={handleSkipSave}
+        />
+      )}
     </div>
   );
 }
