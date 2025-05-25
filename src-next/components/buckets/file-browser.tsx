@@ -35,6 +35,7 @@ interface FileBrowserProps {
     onFileAction: (action: string, fileName: string) => void;
     onCreateFolder: () => void;
     onUploadFiles: () => void;
+    onUploadFilesFromDialog: () => void;
     onFileInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onDragEnter: (e: React.DragEvent) => void;
     onDragLeave: (e: React.DragEvent) => void;
@@ -54,6 +55,7 @@ export function FileBrowser({
     onFileAction,
     onCreateFolder,
     onUploadFiles,
+    onUploadFilesFromDialog,
     onFileInputChange,
     onDragEnter,
     onDragLeave,
@@ -105,6 +107,15 @@ export function FileBrowser({
                             >
                                 <Upload className="mr-2 h-4 w-4" />
                                 {uploading ? 'Uploading...' : 'Upload Files'}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onUploadFilesFromDialog}
+                                disabled={uploading}
+                            >
+                                <Upload className="mr-2 h-4 w-4" />
+                                {uploading ? 'Uploading...' : 'Browse Files'}
                             </Button>
                             <input
                                 id="file-upload"

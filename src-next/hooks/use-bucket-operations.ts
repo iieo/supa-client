@@ -2,6 +2,11 @@
 
 import { useSupabase } from "@/providers/supabase-provider";
 import toast from "react-hot-toast";
+import { save, open } from "@tauri-apps/plugin-dialog";
+import { writeFile, readFile } from "@tauri-apps/plugin-fs";
+import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+import { open as shellOpen } from "@tauri-apps/plugin-shell";
+import { ask, message } from "@tauri-apps/plugin-dialog";
 
 export function useBucketOperations() {
   const { supabase } = useSupabase();
@@ -18,17 +23,21 @@ export function useBucketOperations() {
         return;
       }
 
-      // Create download link
-      const url = URL.createObjectURL(data);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      // Use Tauri's file save dialog
+      const savePath = await save({
+        defaultPath: fileName,
+        title: "Save file as...",
+      });
 
-      toast.success("File downloaded successfully");
+      if (savePath) {
+        // Convert blob to array buffer
+        const arrayBuffer = await data.arrayBuffer();
+        const uint8Array = new Uint8Array(arrayBuffer);
+
+        // Write file using Tauri's fs API
+        await writeFile(savePath, uint8Array);
+        toast.success("File downloaded successfully");
+      }
     } catch (error) {
       toast.error("Error downloading file");
       console.error(error);
@@ -38,7 +47,11 @@ export function useBucketOperations() {
   const deleteFile = async (selectedBucket: string, currentPath: string, fileName: string) => {
     if (!supabase || !selectedBucket) return;
 
-    const confirmed = window.confirm(`Are you sure you want to delete "${fileName}"?`);
+    const confirmed = await ask(`Are you sure you want to delete "${fileName}"?`, {
+      title: "Confirm Deletion",
+      kind: "warning",
+    });
+    
     if (!confirmed) return;
 
     try {
@@ -62,9 +75,14 @@ export function useBucketOperations() {
   const deleteFolder = async (selectedBucket: string, currentPath: string, folderName: string) => {
     if (!supabase || !selectedBucket) return;
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete the folder "${folderName}" and all its contents?`
+    const confirmed = await ask(
+      `Are you sure you want to delete the folder "${folderName}" and all its contents?`,
+      {
+        title: "Confirm Folder Deletion",
+        kind: "warning",
+      }
     );
+    
     if (!confirmed) return;
 
     try {
@@ -132,7 +150,8 @@ export function useBucketOperations() {
       const filePath = currentPath ? `${currentPath}/${fileName}` : fileName;
       const { data: publicUrl } = supabase.storage.from(selectedBucket).getPublicUrl(filePath);
 
-      await navigator.clipboard.writeText(publicUrl.publicUrl);
+      // Use Tauri's clipboard API
+      await writeText(publicUrl.publicUrl);
       toast.success("File URL copied to clipboard");
     } catch (error) {
       toast.error("Failed to copy file URL");
@@ -147,7 +166,8 @@ export function useBucketOperations() {
       const filePath = currentPath ? `${currentPath}/${fileName}` : fileName;
       const { data } = supabase.storage.from(selectedBucket).getPublicUrl(filePath);
 
-      window.open(data.publicUrl, "_blank");
+      // Use Tauri's shell API to open the URL
+      await shellOpen(data.publicUrl);
     } catch (error) {
       toast.error("Error opening file preview");
       console.error(error);
@@ -188,6 +208,65 @@ export function useBucketOperations() {
     return successCount > 0;
   };
 
+  const uploadFilesFromDialog = async (selectedBucket: string, currentPath: string) => {
+    if (!supabase || !selectedBucket) return;
+
+    try {
+      // Use Tauri's file open dialog to select files
+      const selectedFiles = await open({
+        title: "Select files to upload",
+        multiple: true,
+        directory: false,
+      });
+
+      if (!selectedFiles || selectedFiles.length === 0) return;
+
+      const uploadPromises = selectedFiles.map(async (filePath: string) => {
+        try {
+          // Extract filename from path
+          const fileName = filePath.split('/').pop() || filePath.split('\\').pop() || 'unknown';
+          const targetPath = currentPath ? `${currentPath}/${fileName}` : fileName;
+
+          // Read file using Tauri's fs API
+          const fileData = await readFile(filePath);
+          
+          // Upload to Supabase
+          const { data, error } = await supabase.storage
+            .from(selectedBucket)
+            .upload(targetPath, fileData);
+
+          if (error) {
+            toast.error(`Failed to upload ${fileName}: ${error.message}`);
+            return false;
+          }
+          return true;
+        } catch (error) {
+          const fileName = filePath.split('/').pop() || filePath.split('\\').pop() || 'unknown';
+          toast.error(`Error uploading ${fileName}`);
+          console.error(error);
+          return false;
+        }
+      });
+
+      const results = await Promise.all(uploadPromises);
+      const successCount = results.filter(Boolean).length;
+      const failCount = selectedFiles.length - successCount;
+
+      if (successCount > 0) {
+        toast.success(`${successCount} file${successCount !== 1 ? "s" : ""} uploaded successfully`);
+      }
+      if (failCount > 0) {
+        toast.error(`${failCount} file${failCount !== 1 ? "s" : ""} failed to upload`);
+      }
+
+      return successCount > 0;
+    } catch (error) {
+      toast.error("Error selecting files for upload");
+      console.error(error);
+      return false;
+    }
+  };
+
   const createFolder = async (selectedBucket: string, currentPath: string, folderName: string) => {
     if (!supabase || !selectedBucket || !folderName.trim()) return;
 
@@ -220,6 +299,7 @@ export function useBucketOperations() {
     copyFileUrl,
     previewFile,
     uploadFiles,
+    uploadFilesFromDialog,
     createFolder,
   };
 }
