@@ -132,7 +132,7 @@ export function SavedConnections({ onConnectionSelect }: SavedConnectionsProps) 
           Click on a connection to use it, or manage your saved connections below.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 max-h-60 overflow-y-auto">
         {connections.map((connection) => (
           <div
             key={connection.id}

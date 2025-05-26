@@ -40,7 +40,7 @@ type FilePreviewSidebarProps = {
 
 const getFileIcon = (fileName: string, mimeType?: string) => {
   const extension = fileName.split('.').pop()?.toLowerCase();
-  
+
   if (mimeType?.startsWith('image/')) {
     return <Image className="h-6 w-6 text-green-500" />;
   }
@@ -59,7 +59,7 @@ const getFileIcon = (fileName: string, mimeType?: string) => {
   if (['zip', 'rar', '7z', 'tar', 'gz'].includes(extension || '')) {
     return <Archive className="h-6 w-6 text-amber-500" />;
   }
-  
+
   return <File className="h-6 w-6 text-muted-foreground" />;
 };
 
@@ -81,13 +81,13 @@ const formatDate = (dateString: string) => {
   });
 };
 
-export function FilePreviewSidebar({ 
-  file, 
-  bucket, 
-  path, 
-  onClose, 
-  onDownload, 
-  onCopyUrl 
+export function FilePreviewSidebar({
+  file,
+  bucket,
+  path,
+  onClose,
+  onDownload,
+  onCopyUrl
 }: FilePreviewSidebarProps) {
   const { supabase } = useSupabase();
   const [previewContent, setPreviewContent] = useState<string | null>(null);
@@ -112,7 +112,7 @@ export function FilePreviewSidebar({
     setLoading(true);
     setError(null);
     setPreviewContent(null);
-    
+
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
@@ -120,7 +120,7 @@ export function FilePreviewSidebar({
 
     try {
       const filePath = path ? `${path}/${file.name}` : file.name;
-      
+
       // For private buckets, we need to download the file content
       const { data, error: downloadError } = await supabase.storage
         .from(bucket)
@@ -141,15 +141,15 @@ export function FilePreviewSidebar({
         if (!response.ok) {
           throw new Error('Failed to fetch file content');
         }
-        
+
         const blob = await response.blob();
         const mimeType = file.metadata?.mimetype || blob.type || '';
-        
+
         // Handle different file types with signed URL
         if (mimeType.startsWith('image/') || mimeType.startsWith('video/') || mimeType.startsWith('audio/')) {
           setPreviewUrl(signedUrlData.signedUrl);
         } else if (
-          mimeType.startsWith('text/') || 
+          mimeType.startsWith('text/') ||
           mimeType === 'application/json' ||
           mimeType === 'application/xml' ||
           ['txt', 'md', 'json', 'xml', 'csv', 'js', 'ts', 'tsx', 'jsx', 'py', 'java', 'cpp', 'c', 'html', 'css', 'php', 'rb'].includes(
@@ -165,7 +165,7 @@ export function FilePreviewSidebar({
       }
 
       const mimeType = file.metadata?.mimetype || '';
-      
+
       // Handle different file types with direct download
       if (mimeType.startsWith('image/')) {
         const url = URL.createObjectURL(data);
@@ -177,7 +177,7 @@ export function FilePreviewSidebar({
         const url = URL.createObjectURL(data);
         setPreviewUrl(url);
       } else if (
-        mimeType.startsWith('text/') || 
+        mimeType.startsWith('text/') ||
         mimeType === 'application/json' ||
         mimeType === 'application/xml' ||
         ['txt', 'md', 'json', 'xml', 'csv', 'js', 'ts', 'tsx', 'jsx', 'py', 'java', 'cpp', 'c', 'html', 'css', 'php', 'rb'].includes(
@@ -228,8 +228,8 @@ export function FilePreviewSidebar({
     if (mimeType.startsWith('image/') && previewUrl) {
       return (
         <div className="p-4">
-          <img 
-            src={previewUrl} 
+          <img
+            src={previewUrl}
             alt={file.name}
             className="w-full h-auto rounded-lg border"
             style={{ maxHeight: '400px', objectFit: 'contain' }}
@@ -242,7 +242,7 @@ export function FilePreviewSidebar({
     if (mimeType.startsWith('video/') && previewUrl) {
       return (
         <div className="p-4">
-          <video 
+          <video
             src={previewUrl}
             controls
             className="w-full h-auto rounded-lg border"
@@ -261,7 +261,7 @@ export function FilePreviewSidebar({
           <div className="bg-muted rounded-lg p-6 text-center">
             <Music className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
             <p className="text-sm font-medium mb-4">{file.name}</p>
-            <audio 
+            <audio
               src={previewUrl}
               controls
               className="w-full"
@@ -277,11 +277,11 @@ export function FilePreviewSidebar({
     if (previewContent !== null) {
       return (
         <div className="p-4">
-          <ScrollArea className="h-96 w-full">
+          <div className="max-h-96 overflow-auto">
             <pre className="text-sm bg-muted p-4 rounded-lg whitespace-pre-wrap font-mono">
               {previewContent}
             </pre>
-          </ScrollArea>
+          </div>
         </div>
       );
     }
@@ -292,8 +292,8 @@ export function FilePreviewSidebar({
   if (!file) return null;
 
   return (
-    <Card className="w-96 h-full">
-      <CardHeader className="pb-3">
+    <Card>
+      <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">File Preview</CardTitle>
           <Button
@@ -306,57 +306,61 @@ export function FilePreviewSidebar({
           </Button>
         </div>
       </CardHeader>
-      
+
       <CardContent className="p-0">
-        {/* File Info */}
-        <div className="px-6 pb-4">
-          <div className="flex items-start gap-3">
-            {getFileIcon(file.name, file.metadata?.mimetype)}
-            <div className="flex-1 min-w-0">
-              <p className="font-medium truncate text-sm">{file.name}</p>
-              <div className="flex flex-col gap-1 mt-2 text-xs text-muted-foreground">
-                {file.metadata?.size && (
-                  <span>{formatFileSize(file.metadata.size)}</span>
-                )}
-                {file.metadata?.mimetype && (
-                  <span>{file.metadata.mimetype}</span>
-                )}
-                <span>Modified: {formatDate(file.updated_at)}</span>
-                <span>Created: {formatDate(file.created_at)}</span>
+        <ScrollArea className="h-[calc(100vh-292px)]">
+          <div className="space-y-0">
+            {/* File Info */}
+            <div className="px-6 pb-4 pt-4">
+              <div className="flex items-start gap-3">
+                {getFileIcon(file.name, file.metadata?.mimetype)}
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium truncate text-sm">{file.name}</p>
+                  <div className="flex flex-col gap-1 mt-2 text-xs text-muted-foreground">
+                    {file.metadata?.size && (
+                      <span>{formatFileSize(file.metadata.size)}</span>
+                    )}
+                    {file.metadata?.mimetype && (
+                      <span>{file.metadata.mimetype}</span>
+                    )}
+                    <span>Modified: {formatDate(file.updated_at)}</span>
+                    <span>Created: {formatDate(file.created_at)}</span>
+                  </div>
+                </div>
               </div>
             </div>
+
+            <Separator />
+
+            {/* Action Buttons */}
+            <div className="px-6 py-4 space-y-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start"
+                onClick={() => onDownload(file.name)}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full justify-start"
+                onClick={() => onCopyUrl(file.name)}
+              >
+                <Copy className="mr-2 h-4 w-4" />
+                Copy URL
+              </Button>
+            </div>
+
+            <Separator />
+
+            {/* Preview Content */}
+            <div>
+              {renderPreview()}
+            </div>
           </div>
-        </div>
-
-        <Separator />
-
-        {/* Action Buttons */}
-        <div className="px-6 py-4 space-y-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => onDownload(file.name)}
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Download
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => onCopyUrl(file.name)}
-          >
-            <Copy className="mr-2 h-4 w-4" />
-            Copy URL
-          </Button>
-        </div>
-
-        <Separator />
-
-        {/* Preview Content */}
-        <ScrollArea className="flex-1">
-          {renderPreview()}
         </ScrollArea>
       </CardContent>
     </Card>

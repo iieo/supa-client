@@ -134,7 +134,7 @@ export function FileBrowser({
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                    <ScrollArea className="h-[600px]">
+                    <ScrollArea className="h-[calc(100vh-300px)]">
                         {loading ? (
                             <div className="flex items-center justify-center py-12">
                                 <div className="text-center">

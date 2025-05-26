@@ -75,7 +75,7 @@ function StartPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-6">
+    <div className="h-screen bg-background flex flex-col justify-center py-12 px-6 overflow-hidden">
       <div className="mx-auto w-full max-w-lg space-y-6">
         {/* Header */}
         <div className="relative text-center space-y-2">

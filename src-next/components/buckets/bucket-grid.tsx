@@ -60,7 +60,8 @@ export function BucketGrid({ buckets, loading, onBucketClick }: BucketGridProps)
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="h-full overflow-auto">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {buckets.map((bucket) => (
         <Card 
           key={bucket.id} 
@@ -90,6 +91,7 @@ export function BucketGrid({ buckets, loading, onBucketClick }: BucketGridProps)
           </CardContent>
         </Card>
       ))}
+      </div>
     </div>
   );
 }

@@ -64,5 +64,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow: hidden;
+  }
+  
+  /* Allow scrolling only in specific scroll areas */
+  .scroll-area [data-radix-scroll-area-viewport] {
+    overflow: auto !important;
   }
 }

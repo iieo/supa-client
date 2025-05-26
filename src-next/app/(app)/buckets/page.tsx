@@ -58,7 +58,7 @@ function BucketsPage() {
     const [newName, setNewName] = useState('');
     const [createFolderDialogOpen, setCreateFolderDialogOpen] = useState(false);
     const [newFolderName, setNewFolderName] = useState('');
-    
+
     // Preview state
     const [previewFile, setPreviewFile] = useState<FileObject | null>(null);
 
@@ -344,8 +344,8 @@ function BucketsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background p-6">
-            <div className="max-w-7xl mx-auto space-y-6">
+        <div className="h-screen bg-background p-6 overflow-hidden">
+            <div className="max-w-7xl mx-auto h-full flex flex-col space-y-6">
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
@@ -376,7 +376,7 @@ function BucketsPage() {
                 />
 
                 {/* Main Content */}
-                <div className="flex gap-6">
+                <div className="flex gap-6 flex-1 min-h-0">
                     {/* Buckets Sidebar */}
                     {!selectedBucket && (
                         <div className="w-64 flex-shrink-0">
