@@ -124,7 +124,7 @@ export function FileBrowser({
                                     <FileIcon className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                                     <h3 className="text-lg font-semibold mb-2">Empty bucket</h3>
                                     <p className="text-muted-foreground mb-4">
-                                        This bucket doesn't contain any files or folders yet.
+                                        This bucket doesn&quot;t contain any files or folders yet.
                                     </p>
                                     <p className="text-sm text-muted-foreground">
                                         Drag and drop files here or use the upload button

@@ -33,7 +33,7 @@ export function SaveConnectionDialog({ url, anonKey, onSave, onCancel }: SaveCon
 
   const handleSave = async () => {
     const name = connectionName.trim() || generateDefaultName(url);
-    
+
     if (!name) {
       toast.error('Please enter a connection name');
       return;
@@ -47,7 +47,7 @@ export function SaveConnectionDialog({ url, anonKey, onSave, onCancel }: SaveCon
         url,
         anonKey,
       });
-      
+
       toast.success('Connection saved successfully!');
       onSave();
     } catch (error) {
@@ -89,7 +89,7 @@ export function SaveConnectionDialog({ url, anonKey, onSave, onCancel }: SaveCon
               autoFocus
             />
             <p className="text-xs text-muted-foreground">
-              Leave empty to use the default name: "{generateDefaultName(url)}"
+              Leave empty to use the default name: &quot;{generateDefaultName(url)}&quot;
             </p>
           </div>
 

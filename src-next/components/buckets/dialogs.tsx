@@ -46,7 +46,7 @@ export function RenameDialog({
         <CardHeader>
           <CardTitle>Rename {itemName.includes('.') ? 'File' : 'Folder'}</CardTitle>
           <CardDescription>
-            Enter a new name for "{itemName}"
+            Enter a new name for &quot;{itemName}&quot;
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
