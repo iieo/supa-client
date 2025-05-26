@@ -74,13 +74,13 @@ export function FileBrowser({
         >
             <Card>
                 <CardHeader>
-                    <div className="flex items-center justify-between">
-                        <div>
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="flex-1 min-w-0">
                             <CardTitle className="flex items-center gap-2">
                                 <FolderOpen className="h-5 w-5" />
-                                {selectedBucket}
+                                <span className="truncate">{selectedBucket}</span>
                                 {currentPath && (
-                                    <span className="text-muted-foreground">/ {currentPath}</span>
+                                    <span className="text-muted-foreground truncate">/ {currentPath}</span>
                                 )}
                             </CardTitle>
                             <CardDescription>
@@ -89,33 +89,39 @@ export function FileBrowser({
                                 {files.length > 0 && ` (${files.length} file${files.length !== 1 ? 's' : ''})`}
                             </CardDescription>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2 lg:flex-nowrap">
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={onCreateFolder}
                                 disabled={uploading}
+                                className="flex-1 lg:flex-none"
                             >
                                 <FolderPlus className="mr-2 h-4 w-4" />
-                                New Folder
+                                <span className="hidden sm:inline">New Folder</span>
+                                <span className="sm:hidden">Folder</span>
                             </Button>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={onUploadFiles}
                                 disabled={uploading}
+                                className="flex-1 lg:flex-none"
                             >
                                 <Upload className="mr-2 h-4 w-4" />
-                                {uploading ? 'Uploading...' : 'Upload Files'}
+                                <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Upload Files'}</span>
+                                <span className="sm:hidden">{uploading ? 'Upload...' : 'Upload'}</span>
                             </Button>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={onUploadFilesFromDialog}
                                 disabled={uploading}
+                                className="flex-1 lg:flex-none"
                             >
                                 <Upload className="mr-2 h-4 w-4" />
-                                {uploading ? 'Uploading...' : 'Browse Files'}
+                                <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Browse Files'}</span>
+                                <span className="sm:hidden">{uploading ? 'Browse...' : 'Browse'}</span>
                             </Button>
                             <input
                                 id="file-upload"

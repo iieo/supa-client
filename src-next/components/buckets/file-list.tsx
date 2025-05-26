@@ -111,7 +111,10 @@ export function FileList({ files, folders, onFolderClick, onFileAction }: FileLi
           className="flex items-center gap-3 p-4 hover:bg-muted/50 transition-colors group"
         >
           <File className="h-5 w-5 text-muted-foreground" />
-          <div className="flex-1 min-w-0">
+          <div 
+            className="flex-1 min-w-0 cursor-pointer"
+            onClick={() => onFileAction('preview', file.name)}
+          >
             <p className="font-medium truncate">{file.name}</p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               {file.metadata?.size && (

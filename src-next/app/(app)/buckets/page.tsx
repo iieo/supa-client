@@ -11,6 +11,7 @@ import { BucketGrid } from '@/components/buckets/bucket-grid';
 import { FileBrowser } from '@/components/buckets/file-browser';
 import { BucketBreadcrumbs } from '@/components/buckets/bucket-breadcrumbs';
 import { RenameDialog, CreateFolderDialog } from '@/components/buckets/dialogs';
+import { FilePreviewSidebar } from '@/components/buckets/file-preview-sidebar';
 import { useBucketOperations } from '@/hooks/use-bucket-operations';
 
 type FileObject = {
@@ -57,6 +58,9 @@ function BucketsPage() {
     const [newName, setNewName] = useState('');
     const [createFolderDialogOpen, setCreateFolderDialogOpen] = useState(false);
     const [newFolderName, setNewFolderName] = useState('');
+    
+    // Preview state
+    const [previewFile, setPreviewFile] = useState<FileObject | null>(null);
 
     useEffect(() => {
         if (!isConnected || !supabase) {
@@ -140,11 +144,13 @@ function BucketsPage() {
     const handleFolderClick = (folderName: string) => {
         if (!selectedBucket) return;
         const newPath = currentPath ? `${currentPath}/${folderName}` : folderName;
+        setPreviewFile(null); // Close preview when navigating
         loadBucketContents(selectedBucket, newPath);
     };
 
     const handleBreadcrumbClick = (path: string) => {
         if (!selectedBucket) return;
+        setPreviewFile(null); // Close preview when navigating
         loadBucketContents(selectedBucket, path);
     };
 
@@ -180,7 +186,10 @@ function BucketsPage() {
                 await bucketOps.copyFileUrl(selectedBucket, currentPath, fileName);
                 break;
             case 'preview':
-                await bucketOps.previewFile(selectedBucket, currentPath, fileName);
+                const file = files.find(f => f.name === fileName);
+                if (file) {
+                    setPreviewFile(file);
+                }
                 break;
         }
     };
@@ -290,6 +299,23 @@ function BucketsPage() {
         setNewFolderName('');
     };
 
+    // Preview handlers
+    const handlePreviewClose = () => {
+        setPreviewFile(null);
+    };
+
+    const handlePreviewDownload = (fileName: string) => {
+        if (selectedBucket) {
+            bucketOps.downloadFile(selectedBucket, currentPath, fileName);
+        }
+    };
+
+    const handlePreviewCopyUrl = (fileName: string) => {
+        if (selectedBucket) {
+            bucketOps.copyFileUrl(selectedBucket, currentPath, fileName);
+        }
+    };
+
     if (!isConnected || !supabase) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center p-6">
@@ -338,10 +364,10 @@ function BucketsPage() {
                 />
 
                 {/* Main Content */}
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div className="flex gap-6">
                     {/* Buckets Sidebar */}
                     {!selectedBucket && (
-                        <div className="lg:col-span-1">
+                        <div className="w-64 flex-shrink-0">
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="flex items-center gap-2">
@@ -357,7 +383,7 @@ function BucketsPage() {
                     )}
 
                     {/* Content Area */}
-                    <div className={selectedBucket ? "lg:col-span-4" : "lg:col-span-3"}>
+                    <div className="flex-1 min-w-0">
                         {!selectedBucket ? (
                             <BucketGrid
                                 buckets={buckets}
@@ -365,25 +391,41 @@ function BucketsPage() {
                                 onBucketClick={handleBucketClick}
                             />
                         ) : (
-                            <FileBrowser
-                                selectedBucket={selectedBucket}
-                                currentPath={currentPath}
-                                files={files}
-                                folders={folders}
-                                loading={loading}
-                                uploading={uploading}
-                                dragActive={dragActive}
-                                onFolderClick={handleFolderClick}
-                                onFileAction={handleFileAction}
-                                onCreateFolder={handleCreateFolder}
-                                onUploadFiles={handleUploadFiles}
-                                onUploadFilesFromDialog={handleUploadFilesFromDialog}
-                                onFileInputChange={handleFileInputChange}
-                                onDragEnter={handleDragEnter}
-                                onDragLeave={handleDragLeave}
-                                onDragOver={handleDragOver}
-                                onDrop={handleDrop}
-                            />
+                            <div className="flex gap-6">
+                                <div className={previewFile ? "flex-1 min-w-0" : "w-full"}>
+                                    <FileBrowser
+                                        selectedBucket={selectedBucket}
+                                        currentPath={currentPath}
+                                        files={files}
+                                        folders={folders}
+                                        loading={loading}
+                                        uploading={uploading}
+                                        dragActive={dragActive}
+                                        onFolderClick={handleFolderClick}
+                                        onFileAction={handleFileAction}
+                                        onCreateFolder={handleCreateFolder}
+                                        onUploadFiles={handleUploadFiles}
+                                        onUploadFilesFromDialog={handleUploadFilesFromDialog}
+                                        onFileInputChange={handleFileInputChange}
+                                        onDragEnter={handleDragEnter}
+                                        onDragLeave={handleDragLeave}
+                                        onDragOver={handleDragOver}
+                                        onDrop={handleDrop}
+                                    />
+                                </div>
+                                {previewFile && selectedBucket && (
+                                    <div className="w-96 flex-shrink-0">
+                                        <FilePreviewSidebar
+                                            file={previewFile}
+                                            bucket={selectedBucket}
+                                            path={currentPath}
+                                            onClose={handlePreviewClose}
+                                            onDownload={handlePreviewDownload}
+                                            onCopyUrl={handlePreviewCopyUrl}
+                                        />
+                                    </div>
+                                )}
+                            </div>
                         )}
                     </div>
                 </div>
