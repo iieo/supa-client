@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Folder, Clock } from 'lucide-react';
 
@@ -62,35 +62,35 @@ export function BucketGrid({ buckets, loading, onBucketClick }: BucketGridProps)
   return (
     <div className="h-full overflow-auto">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-      {buckets.map((bucket) => (
-        <Card 
-          key={bucket.id} 
-          className="cursor-pointer hover:shadow-md transition-shadow"
-          onClick={() => onBucketClick(bucket.id)}
-        >
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Folder className="h-5 w-5 text-primary" />
+        {buckets.map((bucket) => (
+          <Card
+            key={bucket.id}
+            className="cursor-pointer hover:shadow-md transition-shadow"
+            onClick={() => onBucketClick(bucket.id)}
+          >
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Folder className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">{bucket.name}</CardTitle>
+                  </div>
                 </div>
-                <div>
-                  <CardTitle className="text-base">{bucket.name}</CardTitle>
-                </div>
+                <Badge variant={bucket.public ? "default" : "secondary"}>
+                  {bucket.public ? "Public" : "Private"}
+                </Badge>
               </div>
-              <Badge variant={bucket.public ? "default" : "secondary"}>
-                {bucket.public ? "Public" : "Private"}
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span>Created {formatDate(bucket.created_at)}</span>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4" />
+                <span>Created {formatDate(bucket.created_at)}</span>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );

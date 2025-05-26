@@ -178,7 +178,7 @@ export function useBucketOperations() {
     const uploadPromises = Array.from(files).map(async (file: File) => {
       try {
         const filePath = currentPath ? `${currentPath}/${file.name}` : file.name;
-        const { data, error } = await supabase.storage.from(selectedBucket).upload(filePath, file);
+        const { error } = await supabase.storage.from(selectedBucket).upload(filePath, file);
 
         if (error) {
           toast.error(`Failed to upload ${file.name}: ${error.message}`);
@@ -229,7 +229,7 @@ export function useBucketOperations() {
           const fileData = await readFile(filePath);
 
           // Upload to Supabase
-          const { data, error } = await supabase.storage.from(selectedBucket).upload(targetPath, fileData);
+          const { error } = await supabase.storage.from(selectedBucket).upload(targetPath, fileData);
 
           if (error) {
             toast.error(`Failed to upload ${fileName}: ${error.message}`);

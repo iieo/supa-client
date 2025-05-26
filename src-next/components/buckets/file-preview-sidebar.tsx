@@ -18,7 +18,6 @@ import {
   Code
 } from 'lucide-react';
 import { useSupabase } from '@/providers/supabase-provider';
-import toast from 'react-hot-toast';
 
 type FileObject = {
   name: string;
