@@ -34,10 +34,10 @@
       }
     }
   },
-  "productName": "nextauri",
-  "mainBinaryName": "nextauri",
+  "productName": "Supa Client",
+  "mainBinaryName": "supa-client",
   "version": "0.1.0",
-  "identifier": "com.nextauri.dev",
+  "identifier": "de.iieo.supa-client",
   "plugins": {
     "clipboard-manager": null,
     "dialog": null,
@@ -61,7 +61,7 @@
         "fullscreen": false,
         "height": 900,
         "resizable": true,
-        "title": "nextauri",
+        "title": "Supa Client",
         "width": 1200,
         "useHttpsScheme": true
       }

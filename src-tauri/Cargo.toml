@@ -1,8 +1,8 @@
 [package]
-name = "nextauri"
-version = "0.0.0"
-description = "A Tauri App"
-authors = ["you"]
+name = "supa-client"
+version = "0.1.0"
+description = "A Client for Supabase"
+authors = ["iieo"]
 license = ""
 repository = ""
 edition = "2021"
