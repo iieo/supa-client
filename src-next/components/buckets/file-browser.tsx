@@ -12,8 +12,6 @@ import {
 import { FileList } from './file-list';
 import { DragDropOverlay } from './drag-drop-overlay';
 
-
-
 type FileObject = {
     name: string;
     id: string;
@@ -35,8 +33,6 @@ interface FileBrowserProps {
     onFileAction: (action: string, fileName: string) => void;
     onCreateFolder: () => void;
     onUploadFiles: () => void;
-    onUploadFilesFromDialog: () => void;
-    onFileInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onDragEnter: (e: React.DragEvent) => void;
     onDragLeave: (e: React.DragEvent) => void;
     onDragOver: (e: React.DragEvent) => void;
@@ -55,8 +51,6 @@ export function FileBrowser({
     onFileAction,
     onCreateFolder,
     onUploadFiles,
-    onUploadFilesFromDialog,
-    onFileInputChange,
     onDragEnter,
     onDragLeave,
     onDragOver,
@@ -112,24 +106,6 @@ export function FileBrowser({
                                 <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Upload Files'}</span>
                                 <span className="sm:hidden">{uploading ? 'Upload...' : 'Upload'}</span>
                             </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={onUploadFilesFromDialog}
-                                disabled={uploading}
-                                className="flex-1 lg:flex-none"
-                            >
-                                <Upload className="mr-2 h-4 w-4" />
-                                <span className="hidden sm:inline">{uploading ? 'Uploading...' : 'Browse Files'}</span>
-                                <span className="sm:hidden">{uploading ? 'Browse...' : 'Browse'}</span>
-                            </Button>
-                            <input
-                                id="file-upload"
-                                type="file"
-                                multiple
-                                className="hidden"
-                                onChange={onFileInputChange}
-                            />
                         </div>
                     </div>
                 </CardHeader>

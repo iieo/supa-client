@@ -6,7 +6,7 @@ import { save, open } from "@tauri-apps/plugin-dialog";
 import { writeFile, readFile } from "@tauri-apps/plugin-fs";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { open as shellOpen } from "@tauri-apps/plugin-shell";
-import { ask, message } from "@tauri-apps/plugin-dialog";
+import { ask } from "@tauri-apps/plugin-dialog";
 
 export function useBucketOperations() {
   const { supabase } = useSupabase();
@@ -51,7 +51,7 @@ export function useBucketOperations() {
       title: "Confirm Deletion",
       kind: "warning",
     });
-    
+
     if (!confirmed) return;
 
     try {
@@ -75,14 +75,11 @@ export function useBucketOperations() {
   const deleteFolder = async (selectedBucket: string, currentPath: string, folderName: string) => {
     if (!supabase || !selectedBucket) return;
 
-    const confirmed = await ask(
-      `Are you sure you want to delete the folder "${folderName}" and all its contents?`,
-      {
-        title: "Confirm Folder Deletion",
-        kind: "warning",
-      }
-    );
-    
+    const confirmed = await ask(`Are you sure you want to delete the folder "${folderName}" and all its contents?`, {
+      title: "Confirm Folder Deletion",
+      kind: "warning",
+    });
+
     if (!confirmed) return;
 
     try {
@@ -174,6 +171,7 @@ export function useBucketOperations() {
     }
   };
 
+  // Keep uploadFiles for drag & drop functionality (uses FileList from drag events)
   const uploadFiles = async (selectedBucket: string, currentPath: string, files: FileList) => {
     if (!supabase || !selectedBucket || files.length === 0) return;
 
@@ -224,16 +222,14 @@ export function useBucketOperations() {
       const uploadPromises = selectedFiles.map(async (filePath: string) => {
         try {
           // Extract filename from path
-          const fileName = filePath.split('/').pop() || filePath.split('\\').pop() || 'unknown';
+          const fileName = filePath.split("/").pop() || filePath.split("\\").pop() || "unknown";
           const targetPath = currentPath ? `${currentPath}/${fileName}` : fileName;
 
           // Read file using Tauri's fs API
           const fileData = await readFile(filePath);
-          
+
           // Upload to Supabase
-          const { data, error } = await supabase.storage
-            .from(selectedBucket)
-            .upload(targetPath, fileData);
+          const { data, error } = await supabase.storage.from(selectedBucket).upload(targetPath, fileData);
 
           if (error) {
             toast.error(`Failed to upload ${fileName}: ${error.message}`);
@@ -241,7 +237,7 @@ export function useBucketOperations() {
           }
           return true;
         } catch (error) {
-          const fileName = filePath.split('/').pop() || filePath.split('\\').pop() || 'unknown';
+          const fileName = filePath.split("/").pop() || filePath.split("\\").pop() || "unknown";
           toast.error(`Error uploading ${fileName}`);
           console.error(error);
           return false;

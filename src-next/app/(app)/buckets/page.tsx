@@ -199,11 +199,7 @@ function BucketsPage() {
         setCreateFolderDialogOpen(true);
     };
 
-    const handleUploadFiles = () => {
-        document.getElementById('file-upload')?.click();
-    };
-
-    const handleUploadFilesFromDialog = async () => {
+    const handleUploadFiles = async () => {
         if (!selectedBucket) return;
 
         setUploading(true);
@@ -213,22 +209,6 @@ function BucketsPage() {
         if (uploaded) {
             loadBucketContents(selectedBucket, currentPath);
         }
-    };
-
-    const handleFileInputChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (!files || files.length === 0 || !selectedBucket) return;
-
-        setUploading(true);
-        const uploaded = await bucketOps.uploadFiles(selectedBucket, currentPath, files);
-        setUploading(false);
-
-        if (uploaded) {
-            loadBucketContents(selectedBucket, currentPath);
-        }
-
-        // Reset input value
-        e.target.value = '';
     };
 
     // Drag and drop handlers
@@ -417,8 +397,6 @@ function BucketsPage() {
                                         onFileAction={handleFileAction}
                                         onCreateFolder={handleCreateFolder}
                                         onUploadFiles={handleUploadFiles}
-                                        onUploadFilesFromDialog={handleUploadFilesFromDialog}
-                                        onFileInputChange={handleFileInputChange}
                                         onDragEnter={handleDragEnter}
                                         onDragLeave={handleDragLeave}
                                         onDragOver={handleDragOver}
