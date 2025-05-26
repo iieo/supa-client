@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SavedConnections } from '@/components/connections/saved-connections';
 import { SaveConnectionDialog } from '@/components/connections/save-connection-dialog';
+import { SettingsDialog } from '@/components/settings-dialog';
 import type { SavedConnection } from '@/lib/connection-store';
 
 function StartPage() {
@@ -77,7 +78,10 @@ function StartPage() {
     <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-6">
       <div className="mx-auto w-full max-w-lg space-y-6">
         {/* Header */}
-        <div className="text-center space-y-2">
+        <div className="relative text-center space-y-2">
+          <div className="absolute top-0 right-0">
+            <SettingsDialog />
+          </div>
           <h1 className="text-3xl font-bold tracking-tight">Supabase Client</h1>
           <p className="text-muted-foreground">
             Connect to your Supabase project to get started

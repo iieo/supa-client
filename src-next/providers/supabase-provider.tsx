@@ -7,6 +7,7 @@ import { updateConnectionLastUsed } from '@/lib/connection-store';
 type SupabaseContextType = {
   supabase: SupabaseClient | null;
   initializeSupabase: (url: string, anonKey: string, connectionId?: string) => void;
+  disconnect: () => void;
   isConnected: boolean;
   currentConnection: { url: string; anonKey: string; connectionId?: string } | null;
 };
@@ -40,8 +41,14 @@ export function SupabaseProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const disconnect = () => {
+    setSupabase(null);
+    setIsConnected(false);
+    setCurrentConnection(null);
+  };
+
   return (
-    <SupabaseContext.Provider value={{ supabase, initializeSupabase, isConnected, currentConnection }}>
+    <SupabaseContext.Provider value={{ supabase, initializeSupabase, disconnect, isConnected, currentConnection }}>
       {children}
     </SupabaseContext.Provider>
   );

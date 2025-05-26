@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Database, ArrowLeft, HardDrive } from 'lucide-react';
+import { Database, ArrowLeft, HardDrive, LogOut } from 'lucide-react';
 import { BucketGrid } from '@/components/buckets/bucket-grid';
 import { FileBrowser } from '@/components/buckets/file-browser';
 import { BucketBreadcrumbs } from '@/components/buckets/bucket-breadcrumbs';
@@ -38,7 +38,7 @@ type BreadcrumbItem = {
 };
 
 function BucketsPage() {
-    const { supabase, isConnected } = useSupabase();
+    const { supabase, isConnected, disconnect } = useSupabase();
     const router = useRouter();
     const bucketOps = useBucketOperations();
 
@@ -316,6 +316,12 @@ function BucketsPage() {
         }
     };
 
+    const handleDisconnect = () => {
+        disconnect();
+        toast.success('Disconnected from Supabase');
+        router.push('/');
+    };
+
     if (!isConnected || !supabase) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center p-6">
@@ -348,12 +354,18 @@ function BucketsPage() {
                             Browse and manage your Supabase storage buckets and files
                         </p>
                     </div>
-                    {selectedBucket && (
-                        <Button onClick={handleBackToBuckets} variant="outline" size="sm">
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            Back to Buckets
+                    <div className="flex items-center gap-2">
+                        {selectedBucket && (
+                            <Button onClick={handleBackToBuckets} variant="outline" size="sm">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Back to Buckets
+                            </Button>
+                        )}
+                        <Button onClick={handleDisconnect} variant="outline" size="sm">
+                            <LogOut className="mr-2 h-4 w-4" />
+                            Disconnect
                         </Button>
-                    )}
+                    </div>
                 </div>
 
                 {/* Breadcrumbs */}
