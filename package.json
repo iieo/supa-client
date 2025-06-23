@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "3.3.1",
-    "@playwright/test": "1.51.1",
+    "@playwright/test": "1.53.1",
     "@tailwindcss/postcss": "4.1.7",
     "@tauri-apps/cli": "^2.3.1",
     "@types/bcrypt": "5.0.2",
